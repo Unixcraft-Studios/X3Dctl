@@ -1,283 +1,194 @@
-.TH X3DCTL 1 "2026" "x3dctl 1.4.0" "User Commands"
-
+.TH X3DCTL 1 "2026" "x3dctl 2.0.0" "User Commands"
 .SH NAME
-x3dctl \- Deterministic workload policy controller for AMD X3D processors
-
+x3dctl \- deterministic workload policy controller for AMD Ryzen processors
 .SH SYNOPSIS
 .B x3dctl
 .RI [ options ] " command " [ application ... ]
-
 .SH DESCRIPTION
 x3dctl is intentionally built as a small UNIX-style system utility:
 explicit commands, plain text configuration, clear privilege boundaries,
 and no background daemon.
-
-It provides a lightweight interface for:
-
-- Switching global X3D operating modes
-- Applying CPU affinity to specific CCDs
-- Setting process scheduling class
-- Adjusting niceness
-- Applying I/O priority
-- Steering GPU IRQ affinity based on system mode
-
-Privileged operations are delegated to a restricted helper binary executed via sudo.
-
+.PP
+It provides CCD-aware process affinity, scheduling class, niceness,
+I/O priority, GPU IRQ steering, and global X3D mode control where available.
+Privileged operations are delegated to a restricted helper, with sudo
+as the fallback privilege path.
+.SH TOPOLOGY MODEL
+Online CPUs and their shared L3 cache domains are discovered through sysfs.
+Topology is validated before topology-dependent operations.
+Up to four L3 domains are supported by the detector.
+L3 domains are not necessarily physical CCDs on all architectures.
+.TP
+.B Asymmetric X3D
+A recognized 96 MiB and 32 MiB L3 pair is assigned cache and frequency roles.
+.TP
+.B Symmetric dual domain
+Equal-sized L3 domains are assigned primary and secondary roles using CPPC
+performance rankings. The higher average rank selects the primary domain;
+peak rank breaks an average-rank tie. Rankings are collected per online
+logical CPU using one consistent source.
+.TP
+.B Unresolved placement
+Single domains, unsupported layouts, missing rankings or tied rankings
+without a distinct role preserve inherited process affinity.
+Invalid topology causes topology-dependent policy application to fail.
+.PP
+CPPC ranking is a relative performance preference, not a measured latency
+or frequency guarantee. The X3D platform driver is optional for placement.
 .SH MODE MODEL
-
-x3dctl defines system posture using two explicit global modes:
-
 .TP
 .B gaming
-Switches X3D to cache-priority mode.
-
-GPU IRQs are steered to the frequency CCD to isolate interrupt handling
-from latency-sensitive 3D V-Cache workloads.
-
+Select cache-priority hardware mode if the X3D driver is available.
+Steer GPU IRQs to the frequency or secondary domain.
+Without the driver, unresolved roles require
+.B --no-irq
+for this command. With the driver, unresolved roles use full IRQ routing.
 .TP
 .B performance
-Switches X3D to frequency-priority mode.
-
-GPU IRQ affinity is set to the full CPU mask (all cores available).
-
-Mode transitions are deterministic and command-driven.
-
+Select frequency-priority hardware mode if available and restore GPU IRQ
+routing to the full online CPU mask.
+.PP
+Topology is validated before hardware mode writes. IRQ writes are best-effort.
+Mode transitions are explicit and command-driven.
 .SH PROFILE MODEL
-
-Applications are mapped to predefined workload profiles using:
-
-.I /etc/x3dctl.conf
-
-Format:
-
-Key=Value
-application=profile
-
-key must match the executable basename passed to run.
-Directory paths are ignored.
-Shell aliases are not resolved.
-
-.EX
-steam
-/usr/bin/steam
-"./steam"
-.EE
-
-Everything above is supported as well as flatpak's containing spaces.
-
-Supported profiles:
-
+Applications are mapped to immutable built-in profiles using
+.IR /etc/x3dctl.conf .
+Profile names remain unchanged across hardware types.
 .TP
 .B gaming
-Cache CCD, nice -5, SCHED_OTHER, BE/0 I/O priority.
-
+Cache or primary domain, nice \-5, SCHED_OTHER, BE/0 I/O priority.
 .TP
 .B workstation
-Frequency CCD, nice 5, SCHED_BATCH, BE/4 I/O priority. 
-
+Frequency or secondary domain, nice 5, SCHED_BATCH, BE/4 I/O priority.
 .TP
 .B frequency
-Frequency CCD, nice 0, SCHED_OTHER, BE/0 I/O priority.
-
+Frequency or secondary domain, nice 0, SCHED_OTHER, BE/0 I/O priority.
 .TP
 .B unrestricted
-No CPU affinity restriction. The process may run on all available cores.
-Applies a slight priority bias (nice -1).
-
-If no mapping exists, the default profile is "gaming".
-
+Preserve inherited CPU affinity, nice \-1, SCHED_OTHER, BE/0 I/O priority.
+.PP
+If no mapping exists, the default profile is gaming.
 .SH COMMANDS
-
 .TP
 .B run
-command applies process-level policy only.
-It does not change the current global X3D mode.
-
-This allows multiple workloads to run concurrently with different
-process policy while a separate global mode remains active.
-
-Example:
-
-.B x3dctl run steam
-
+Apply process-level policy and execute the supplied application without
+changing global hardware mode or IRQ routing.
 .TP
 .B gaming
-Switch global X3D mode to cache-priority and apply IRQ steering.
-
+Apply gaming posture. If an application is supplied, apply the gaming
+profile and execute it.
 .TP
 .B performance
-Switch global X3D mode to frequency-priority and full mask IRQ distribution.
-
+Apply performance posture. If an application is supplied, apply the
+frequency profile and execute it.
 .TP
 .B toggle
-Switch global X3D mode to the opposite of the current mode.
-
+Switch between cache and frequency hardware modes. If the current mode
+cannot be determined, including when the X3D driver is absent, fail and
+require an explicit gaming or performance command.
+An optional application receives the corresponding profile.
 .TP
 .B status
-Display current X3D operating mode, GPU IRQ steering state,
-and irqbalance service status. 
-
+Display CPU model, hardware mode, validated L3 domains, CPPC ranking,
+placement roles, GPU IRQ audit and irqbalance service status.
+Hardware mode is reported as unavailable when the X3D driver is absent.
 .SH OPTIONS
-
+Options precede the command.
 .TP
-.BR -v ", " --verbose
-Enable verbose logging of mode changes and affinity actions.
-
+.BR \-v ", " \-\-verbose
+Enable verbose frontend logging.
 .TP
-.BR -q ", " --quiet
-Suppress informational output.
-
+.BR \-q ", " \-\-quiet
+Suppress informational frontend logging.
 .TP
-.BR --no-irq
-Disable GPU IRQ steering and restore GPU IRQ affinity  
-to the full mask for the current invocation.
-
-Example:
-.EX
-x3dctl --no-irq run steam (disable manual steering and launch steam from profile
-mapped in .conf)
-.EE
-
+.B \-\-no-irq
+Restore GPU IRQ affinity to the full online mask for gaming, performance
+or toggle. This option does not change IRQ routing when used with run.
 .SH CONFIGURATION
-
 Configuration file:
-
 .I /etc/x3dctl.conf
-
-Rules:
-
-- Must be owned by root
-- Must not be writable by group or others
-- Lines beginning with '#' are ignored
-- Whitespace around '=' is permitted
-- Inline comments after values are supported
-
-Example:
+.PP
+The file must be owned by root and must not be writable by group or others.
+Lines beginning with '#' are ignored. Whitespace around '=' and inline
+comments after values are supported.
 .EX
 steam=gaming
 blender=frequency
-flatpak run com.obsproject.Studio = workstation (is also permitted)
+flatpak run com.obsproject.Studio = workstation
 .EE
-
-The key must match the application's basename.
-Profiles are enforced inside the privileged helper and cannot be defined dynamically.
-
+The frontend joins application arguments with spaces for lookup; the helper
+uses the portion after the final slash, if present. Shell aliases are not
+resolved. Profiles cannot be defined dynamically.
 .SH RUN BEHAVIOR
-
-When an application is specified after run command:
-
 .EX
 x3dctl run steam
+x3dctl gaming steam
+x3dctl --no-irq gaming
 .EE
-
-- Resolves the application basename
-- Looks up the configured built-in profile (defaults to gaming if no match)
-- Applies process policy to the current shell context
-- Replaces the shell with the target application via exec
-
-- This does not change the global X3D mode
-- This allows multiple concurrent workloads to run with different process policies
-- separate global mode remains active
-
-
+The frontend resolves the configured profile for run, applies policy to
+its own process and replaces itself with the application via exec.
+Arguments are passed through unchanged for execution.
+Different process policies can coexist with a separate global posture.
 .SH SECURITY
-
-x3dctl enforces strict privilege separation.
-
-The helper binary:
-
-- Validates configuration ownership
-- Restricts scheduler classes
-- Prevents realtime scheduling
-- Applies deterministic CPU and IRQ policy
-
-x3dctl defines its own default IRQ baseline (full CPU mask).
-It does not restore your original interrupt distribution.
-IRQ affinity changes are runtime-only and are not persistent across system reboots.
-
-For process-only policy application(Local install), capability-based helper execution
-(e.g. CAP_SYS_NICE, CAP_SYS_ADMIN) may be used as an optional convenience path.
-Global mode changes still use the normal privileged path as fall back.
-
-Set no-password: (enable/disable)
-
-.SH PASSWORD-LESS(Manual) 
+x3dctl enforces privilege separation. The helper validates configuration
+ownership and permissions, restricts scheduler classes and I/O classes,
+and does not expose realtime scheduling profiles.
+.PP
+The default IRQ baseline is the full online CPU mask, not the original
+interrupt distribution. IRQ changes are runtime-only. Individual IRQ
+write failures are not propagated; inspect status after posture changes.
+The irqbalance service may override steering. Its status check uses systemctl.
+Process policy changes are sequential, not transactional.
+.PP
+Capability-based helper execution is an optional convenience path.
+Global operations may require sudo even when process policy can be applied
+without it.
+.SH PASSWORD-LESS (MANUAL)
 .EX
 sudo make pw-install
 sudo make pw-uninstall
 .EE
-
-.SH PASSWORD-LESS(AUR) 
+.SH PASSWORD-LESS (AUR)
 .EX
 sudo setcap 'cap_sys_nice,cap_sys_admin=ep' /usr/bin/x3dctl-helper
 sudo setcap -r /usr/bin/x3dctl-helper
 .EE
-
 .SH FILES
-
-Packaging Install(AUR):
-
 .TP
-.I $pkgdir/usr/bin/x3dctl
-Frontend command-line interface.
-
+.I /usr/bin/x3dctl
+Packaged frontend.
 .TP
-.I $pkgdir/usr/bin/x3dctl-helper
-Privileged helper binary.
-
-.TP
-.I /etc/x3dctl.conf
-Application-to-profile mapping file.
-Profiles affect only launched processes and do not modify global system posture.
-
-.TP
-.I $pkgdir/etc/sudoers.d/x3dctl
-Sudo policy for helper execution.
- 
-Local Manual Install: 
-
+.I /usr/bin/x3dctl-helper
+Packaged privileged helper.
 .TP
 .I /usr/local/bin/x3dctl
-CLI frontend
-
+Manually installed frontend.
 .TP
 .I /usr/local/bin/x3dctl-helper
-Privileged helper binary.
-
+Manually installed privileged helper.
 .TP
 .I /etc/x3dctl.conf
-Application-to-profile mapping file.
-Profiles affect only launched processes and do not modify global system posture.
-
+Application-to-profile mapping.
 .TP
 .I /etc/sudoers.d/x3dctl
-Sudo policy
-
+Sudo policy for helper execution.
 .SH EXIT STATUS
-
 .TP
-0
-Success
-
+.B 0
+Successful command, or completed status report. A status report may contain
+unavailable information. For application launches, the executed application's
+exit status is returned.
 .TP
-1
-Invalid usage or runtime failure
-
+.B 1
+Invalid usage or helper failure. Other frontend or application failures may
+return other nonzero statuses.
 .SH DESIGN PHILOSOPHY
-
-x3dctl prioritizes:
-
-- Maintain a small, UNIX-oriented command surface
-- Deterministic behavior
-- Clear privilege separation
-- Minimal runtime overhead
-- Transparent configuration
-- System stability
-
+Small UNIX-oriented command surface, deterministic behavior, clear privilege
+separation, minimal runtime overhead, transparent configuration and stability.
 No background daemon or automatic workload detection is used.
-
 .SH AUTHOR
 Written by GrandBirdLizard.
-
 .SH LICENSE
-MIT
+BSD 3-Clause License (Modified - Name Attribution Required)
+Copyright (c) [2026], GrandBIRDLizard.
+All rights reserved.

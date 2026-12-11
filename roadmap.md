@@ -40,7 +40,7 @@ The current helper layout is being kept intentionally stable while future schedu
 ## Topology-Aware CCD Detection
 - Dynamic cache vs frequency CCD detection.
 - No hardcoded CPU numbering.
-- Simple single-CCD fallback behavior.
+- Simple single-CCD & non-X3d fallback behavior.
 
 ## Process Policy Engine
 - Affinity control (`gaming`, `frequency`, `workstation`, `unrestricted`).
@@ -103,9 +103,6 @@ Expand the built-in profile model without introducing arbitrary runtime scheduli
 Possible future additions may include:
 
 ## Extended Hardware Awareness
-- Safer behavior on single-CCD systems.
-- Better topology heuristics where needed.
-- More defensive handling for unusual CPU layouts.
 - Continued validation across additional X3D and non-X3D edge cases where practical.
 
 ## Scheduler-Aware Backend Support
@@ -122,10 +119,11 @@ Planned goals include:
 
 Initial support and testing focus is expected to center around:
 
-- **CFS / EEVDF** (mainline default behavior).
-- **BMQ** (primary research focus).
-- **BORE**.
-- **CacULE**.
+- **CFS / EEVDF** (mainline default behavior)**Supported**.
+- **PDS** (**Supported**). 
+- **BMQ** (**Supported**). - **Best Deterministic results**
+- **BORE** (**Supported**).
+- **CacULE** (**Supported**).
 
 Scheduler support will be treated as a **backend-awareness problem**, not as a redesign of the core CLI.
 
@@ -190,12 +188,12 @@ x3dctl development follows these core goals:
 
 # Stability Expectations
 
-While in the **1.x release series**:
+While in the **2.x release series**:
 
-- Core CLI behavior should remain stable.
+- Core CLI behavior shall remain stable.
 - Configuration formats may evolve carefully.
 - Behavioral changes and bug fixes will be documented in release notes.
-- Larger internal restructuring should follow real backend needs, not happen for its own sake.
+- Large internal restructuring should follow real backend needs, not happen for its own sake.
 
 ---
 

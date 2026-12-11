@@ -101,7 +101,7 @@ int policy_apply(pid_t pid, const struct profile *p, struct x3d_topology *topo)
     if (pid <= 0 || !p || !topo)
         return 1;
 
-    if (topology_init(topo) != 0) {
+    if (strcmp(p->core_type, "none") != 0 && topology_init(topo) != 0) {
         fprintf(stderr, "Topology detection failed\n");
         return 1;
     }
@@ -119,7 +119,7 @@ int policy_apply(pid_t pid, const struct profile *p, struct x3d_topology *topo)
         return 1;
     }
 
-    if (mask != NULL) {
+    if (mask != NULL && topo->affinity_roles_valid) {
         if (CPU_COUNT_S(sizeof(cpu_set_t), mask) == 0) {
             fprintf(stderr, "Topology detection failed\n");
             return 1;

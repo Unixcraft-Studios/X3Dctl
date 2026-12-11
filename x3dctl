@@ -75,7 +75,7 @@ toggle_mode() {
   case "$(get_current_mode)" in
     cache) echo "frequency" ;;
     frequency) echo "cache" ;;
-    *) die "Unknown current mode" ;;
+    *) die "Unknown current mode; use gaming or performance explicitly" ;;
   esac
 }
 
@@ -114,7 +114,7 @@ case "$COMMAND" in
       run_helper cache || exit 1
     fi
 
-    log "Switched to cache"
+    log "Applied gaming posture"
 
     if [[ $# -gt 0 ]]; then
       apply_profile_to_self "gaming"
@@ -129,7 +129,7 @@ case "$COMMAND" in
       run_helper frequency || exit 1
     fi
 
-    log "Switched to frequency"
+    log "Applied performance posture"
 
     if [[ $# -gt 0 ]]; then
       apply_profile_to_self "frequency"

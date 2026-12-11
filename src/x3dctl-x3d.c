@@ -40,9 +40,10 @@ int x3d_write_mode(const char *path, const char *mode)
     if (!f)
         return 1;
 
-    fprintf(f, "%s", mode);
-    fclose(f);
-    return 0;
+    int failed = fprintf(f, "%s", mode) < 0;
+    if (fclose(f) != 0)
+        failed = 1;
+    return failed;
 }
 
 int x3d_read_mode(const char *path, char *buf, size_t size)

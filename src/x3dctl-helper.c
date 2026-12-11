@@ -115,10 +115,10 @@ int main(int argc, char *argv[])
     }
 
     char sysfs_path[PATH_MAX];
-    if (x3d_find_mode_path(sysfs_path, sizeof(sysfs_path)) != 0) {
-        fprintf(stderr, "X3D driver not found.\n");
-        return 1;
-    }
+    int has_x3d = x3d_find_mode_path(sysfs_path, sizeof(sysfs_path)) == 0;
+
+    if (strcmp(argv[1], "status") == 0)
+        return status_print_report(has_x3d ? sysfs_path : NULL, &topo);
 
     if (strcmp(argv[1], "cache") == 0) {
         if (helper_require_control_privilege(argv[0]) != 0)
@@ -131,16 +131,21 @@ int main(int argc, char *argv[])
         else if (argc > 2)
             return 1;
 
-        if (x3d_write_mode(sysfs_path, "cache") != 0)
+        if (topology_init(&topo) != 0) {
+            fprintf(stderr, "Topology detection failed\n");
             return 1;
-
-        if (topology_init(&topo) != 0)
+        }
+        if (!disable_irq && !topo.affinity_roles_valid && !has_x3d) {
+            fprintf(stderr, "No distinct domain roles; use --no-irq to restore full routing\n");
+            return 1;
+        }
+        if (has_x3d && x3d_write_mode(sysfs_path, "cache") != 0)
             return 1;
 
         cpu_set_t full_mask;
         topology_build_full_mask(&topo, &full_mask);
 
-        if (disable_irq)
+        if (disable_irq || !topo.affinity_roles_valid)
             irq_steer_gpu_irqs(&full_mask);
         else
             irq_steer_gpu_irqs(&topo.freq_mask);
@@ -159,10 +164,11 @@ int main(int argc, char *argv[])
         else if (argc > 2)
             return 1;
 
-        if (x3d_write_mode(sysfs_path, "frequency") != 0)
+        if (topology_init(&topo) != 0) {
+            fprintf(stderr, "Topology detection failed\n");
             return 1;
-
-        if (topology_init(&topo) != 0)
+        }
+        if (has_x3d && x3d_write_mode(sysfs_path, "frequency") != 0)
             return 1;
 
         cpu_set_t full_mask;
@@ -172,10 +178,6 @@ int main(int argc, char *argv[])
         irq_steer_gpu_irqs(&full_mask);
 
         return 0;
-    }
-
-    if (strcmp(argv[1], "status") == 0) {
-        return status_print_report(sysfs_path, &topo);
     }
 
     fprintf(stderr, "Unknown command\n");

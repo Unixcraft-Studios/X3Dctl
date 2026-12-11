@@ -1,10 +1,25 @@
-Case_study/ 
-pkg/
+# X3Dctl generated files only
+
+# Local build outputs
+*.o
+*.so
+*.so.*
+/x3dctl-helper
+/build/
+
+# Packaging and release artifacts
+/pkg/
+/dist/
 *.pkg.tar.zst
 *.pkg.tar.zst.sig
 *.tar.zst
 *.tar.gz
+
+# Logs and temporary editor files
 *.log
-*.o
-*.so
-x3dctl-helper
+*~
+*.swp
+*.swo
+
+# research material(not distributed)
+/Case_study/
