@@ -129,7 +129,8 @@ On validation failure, topology and GPU IRQ audit information may be reported as
 
 The previous status screenshot below illustrates the established IRQ audit. It predates the expanded 2.0.0 topology report and should be replaced once the new output is hardware-validated.
 
-<img width="433" height="265" alt="Legacy x3dctl status report; topology-aware 2.0.0 screenshot pending" src="https://github.com/user-attachments/assets/70f7213c-61c4-4009-aa5c-6b42ba022490" />
+<img width="996" height="691" alt="x3dctl-status-2 0" src="https://github.com/user-attachments/assets/7dba6ad0-9f58-4e63-bedf-d0e5e952b790" />
+
 
 ### Note on irqbalance
 
