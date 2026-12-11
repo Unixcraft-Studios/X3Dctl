@@ -4,7 +4,7 @@
 
 [![RelatedRepos](https://img.shields.io/badge/related-repos-yellow)](https://relatedrepos.com/gh/Unixcraft-Studios/X3Dctl)
 
-x3dctl is a lightweight, topology-aware command-line utility for deterministic workload placement and system posture control on AMD Ryzen processors under Linux.
+x3dctl is a lightweight, topology-aware command-line utility for deterministic workload placement, system posture, and scheduling policy control on AMD Ryzen processors under Linux.
 
 It provides a deterministic interface for:
 
@@ -127,7 +127,6 @@ The read-only report includes:
 
 On validation failure, topology and GPU IRQ audit information may be reported as unavailable rather than guessing. A missing X3D driver does not prevent the status command from running.
 
-The previous status screenshot below illustrates the established IRQ audit. It predates the expanded 2.0.0 topology report and should be replaced once the new output is hardware-validated.
 
 <img width="996" height="691" alt="x3dctl-status-2 0" src="https://github.com/user-attachments/assets/7dba6ad0-9f58-4e63-bedf-d0e5e952b790" />
 
@@ -257,5 +256,3 @@ The 2.0.0 development work broadens hardware coverage while preserving the exist
 - Failed or ambiguous detection should not cause arbitrary CPU placement.
 - Scheduler-specific, immutable policy backends are planned separately from this topology update.
 - Consult `roadmap.md` and `man x3dctl` for development goals and operational details.
-
-**Release status:** This README describes the proposed 2.0.0 implementation. The release should be tagged only after native builds and regression tests pass on supported hardware.
