@@ -8,7 +8,7 @@ x3dctl is a lightweight, topology-aware command-line utility for deterministic w
 
 It provides a deterministic interface for:
 
-- Switching global X3D operating modes where supported.
+- Switching global X3D driver mode.
 - Applying CCD-aware process policies on supported Ryzen multi-CCD systems.
 - Steering GPU IRQ affinity based on system posture and validated CPU topology.
 - Inspecting L3 cache domains, CPPC preferred-core ranking, and placement decisions.
