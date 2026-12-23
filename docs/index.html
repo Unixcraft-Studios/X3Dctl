@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>X3Dctl | AMD Ryzen and X3D workload control on Linux</title>
+    <meta name="description" content="X3Dctl is a lightweight, daemon-free Linux CLI for AMD Ryzen and X3D processors: CCD-aware process placement, GPU IRQ steering and system posture control.">
+    <meta name="theme-color" content="#121619">
+    <link rel="canonical" href="https://unixcraft-studios.github.io/X3Dctl/">
+    <link rel="alternate" hreflang="en" href="https://unixcraft-studios.github.io/X3Dctl/">
+    <link rel="alternate" hreflang="ja" href="https://unixcraft-studios.github.io/X3Dctl/ja/">
+    <link rel="alternate" hreflang="x-default" href="https://unixcraft-studios.github.io/X3Dctl/">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="X3Dctl | AMD Ryzen workload control on Linux">
+    <meta property="og:description" content="Deterministic workload placement. Topology-aware CPU policy and GPU IRQ steering without a background daemon.">
+    <meta property="og:url" content="https://unixcraft-studios.github.io/X3Dctl/">
+    <meta property="og:image" content="https://unixcraft-studios.github.io/X3Dctl/assets/logo.webp">
+    <meta property="og:locale" content="en_US">
+    <meta property="og:locale:alternate" content="ja_JP">
+    <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <header class="site-header">
+        <div class="wrap header-inner">
+            <a class="brand" href="./" aria-label="X3Dctl home"><img src="assets/logo.webp" width="842" height="321" alt="X3Dctl — UNIX CPU Optimization"></a>
+            <nav class="site-nav" aria-label="Site navigation">
+                <div class="language" aria-label="Language">
+                    <span aria-current="page" lang="en">English</span>
+                    <a href="ja/" hreflang="ja" lang="ja">日本語</a>
+                </div>
+                <span class="nav-separator" aria-hidden="true"></span>
+                <a href="https://github.com/Unixcraft-Studios/X3Dctl">GitHub</a>
+                <a href="https://github.com/Unixcraft-Studios/X3Dctl/releases">Releases</a>
+            </nav>
+        </div>
+    </header>
+    <main class="wrap" id="main">
+        <section class="hero" aria-labelledby="hero-title">
+            <div>
+                <p class="eyebrow">Linux / AMD Ryzen / C</p>
+                <h1 id="hero-title">Deterministic workload placement.</h1>
+                <p class="hero-copy">X3Dctl is a lightweight, topology-aware command-line utility for system posture, process placement and scheduling policy on AMD Ryzen processors under Linux.</p>
+                <p class="principle">No daemon. No background polling. Explicit, runtime-only control.</p>
+                <div class="actions">
+                    <a class="button primary" href="https://github.com/Unixcraft-Studios/X3Dctl">View source</a>
+                    <a class="button" href="https://aur.archlinux.org/packages/x3dctl">AUR package</a>
+                </div>
+            </div>
+            <section class="terminal" aria-labelledby="install-title">
+                <div class="terminal-heading">
+                    <h2 id="install-title">Installation &amp; usage</h2>
+                    <span>bash</span>
+                </div>
+                <div class="terminal-body">
+                    <div class="command-group">
+                        <p class="label">Arch Linux / AUR</p>
+                        <pre><code><span class="prompt" aria-hidden="true">$ </span>yay -S x3dctl</code></pre>
+                    </div>
+                    <div class="command-group">
+                        <p class="label">From a cloned source tree</p>
+                        <pre><code><span class="prompt" aria-hidden="true">$ </span>make
+<span class="prompt" aria-hidden="true">$ </span>sudo make install</code></pre>
+                    </div>
+                    <div class="command-group">
+                        <p class="label">Inspect system policy</p>
+                        <pre><code><span class="prompt" aria-hidden="true">$ </span>x3dctl status
+<span class="prompt" aria-hidden="true">$ </span>man x3dctl</code></pre>
+                    </div>
+                    <p class="terminal-note">See the <a href="https://github.com/Unixcraft-Studios/X3Dctl#requirements">requirements</a> before building. Privileged changes use the installed helper.</p>
+                </div>
+            </section>
+        </section>
+        <section class="section" aria-labelledby="capabilities">
+            <h2 class="section-title" id="capabilities">Capabilities</h2>
+            <div class="features">
+                <article class="feature">
+                    <h3>Topology discovery</h3>
+                    <p>Validated L3 cache domains and CPPC preferred-core rankings identify supported placement roles without relying on CPU model names.</p>
+                </article>
+                <article class="feature">
+                    <h3>Process policy</h3>
+                    <p>Built-in profiles control affinity, scheduling class, niceness and I/O priority for individual application launches.</p>
+                </article>
+                <article class="feature">
+                    <h3>GPU IRQ steering</h3>
+                    <p>Apply topology-aware interrupt affinity according to system posture where supported, with status reporting for observed routing.</p>
+                </article>
+                <article class="feature">
+                    <h3>System posture</h3>
+                    <p>Select gaming or performance posture; switch cache and frequency mode through the AMD X3D driver when available.</p>
+                </article>
+            </div>
+        </section>
+        <div class="support">
+            <section aria-labelledby="hardware">
+                <h2 class="section-title" id="hardware">Hardware support</h2>
+                <p>Supports recognized AMD Ryzen L3 domain layouts, including asymmetric dual-domain X3D and ranked symmetric dual domains. An X3D driver is required only for hardware-mode writes.</p>
+                <p>When placement roles cannot be resolved, inherited process affinity is preserved; invalid topology is rejected for topology-dependent operations.</p>
+            </section>
+            <section aria-labelledby="docs">
+                <h2 class="section-title" id="docs">Documentation</h2>
+                <p>System posture and application policy are separate. Map applications to built-in profiles in <code class="inline-code">/etc/x3dctl.conf</code> and use <code class="inline-code">x3dctl run</code> to launch them.</p>
+                <p>Consult the <a href="https://github.com/Unixcraft-Studios/X3Dctl#documentation">project README</a> and <code class="inline-code">man x3dctl</code> for command semantics, privileges and limitations.</p>
+            </section>
+        </div>
+    </main>
+    <footer class="footer">
+        <div class="wrap footer-inner">
+            <span>Unixcraft Studios / X3Dctl</span>
+            <div class="footer-links">
+                <a href="https://github.com/Unixcraft-Studios/X3Dctl/issues">Issues</a>
+                <a href="https://github.com/Unixcraft-Studios/X3Dctl/discussions">Discussions</a>
+                <a class="support-link"
+   href="https://buymeacoffee.com/grandbirdlizard">
+    Support Development
+</a>
+            </div>
+        </div>
+    </footer>
+</body>
+</html>
