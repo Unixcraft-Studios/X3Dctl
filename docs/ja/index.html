@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="ja">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>X3Dctl | Linux 向け AMD Ryzen・X3D CPU 制御ツール</title>
+    <meta name="description" content="X3Dctl は AMD Ryzen・X3D プロセッサ向けの軽量な Linux CLI です。常駐デーモンなしで CCD を考慮した CPU アフィニティ、GPU IRQ 制御、動作モードの切り替えを行います。">
+    <meta name="theme-color" content="#121619">
+    <link rel="canonical" href="https://unixcraft-studios.github.io/X3Dctl/ja/">
+    <link rel="alternate" hreflang="en" href="https://unixcraft-studios.github.io/X3Dctl/">
+    <link rel="alternate" hreflang="ja" href="https://unixcraft-studios.github.io/X3Dctl/ja/">
+    <link rel="alternate" hreflang="x-default" href="https://unixcraft-studios.github.io/X3Dctl/">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="X3Dctl | Linux 向け AMD Ryzen CPU 制御ツール">
+    <meta property="og:description" content="明示的なワークロード配置。常駐デーモンなしで CPU トポロジーに基づくプロセス配置と GPU IRQ 制御を実現します。">
+    <meta property="og:url" content="https://unixcraft-studios.github.io/X3Dctl/ja/">
+    <meta property="og:image" content="https://unixcraft-studios.github.io/X3Dctl/assets/logo.webp">
+    <meta property="og:locale" content="ja_JP">
+    <meta property="og:locale:alternate" content="en_US">
+    <link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+    <a class="skip-link" href="#main">本文へ移動</a>
+    <header class="site-header">
+        <div class="wrap header-inner">
+            <a class="brand" href="./" aria-label="X3Dctl ホーム"><img src="../assets/logo.webp" width="842" height="321" alt="X3Dctl — UNIX CPU Optimization"></a>
+            <nav class="site-nav" aria-label="サイトナビゲーション">
+                <div class="language" aria-label="言語">
+                    <a href="../" hreflang="en" lang="en">English</a>
+                    <span aria-current="page" lang="ja">日本語</span>
+                </div>
+                <span class="nav-separator" aria-hidden="true"></span>
+                <a href="https://github.com/Unixcraft-Studios/X3Dctl">GitHub</a>
+                <a href="https://github.com/Unixcraft-Studios/X3Dctl/releases">リリース</a>
+            </nav>
+        </div>
+    </header>
+    <main class="wrap" id="main">
+        <section class="hero" aria-labelledby="hero-title">
+            <div>
+                <p class="eyebrow">Linux / AMD Ryzen / C</p>
+                <h1 id="hero-title">ワークロード配置を明示的に制御。</h1>
+                <p class="hero-copy">X3Dctl は、Linux 上の AMD Ryzen プロセッサ向けの軽量なコマンドラインユーティリティです。CPU トポロジーに基づき、システム全体の動作方針、プロセス配置、スケジューリングポリシーを制御します。</p>
+                <p class="principle">常駐デーモンも、バックグラウンドでのポーリングも不要。実行時の設定を明示的に制御します。</p>
+                <div class="actions">
+                    <a class="button primary" href="https://github.com/Unixcraft-Studios/X3Dctl">ソースコード</a>
+                    <a class="button" href="https://aur.archlinux.org/packages/x3dctl">AUR パッケージ</a>
+                </div>
+            </div>
+            <section class="terminal" aria-labelledby="install-title">
+                <div class="terminal-heading">
+                    <h2 id="install-title">インストールと使い方</h2>
+                    <span>bash</span>
+                </div>
+                <div class="terminal-body">
+                    <div class="command-group">
+                        <p class="label">Arch Linux / AUR</p>
+                        <pre><code><span class="prompt" aria-hidden="true">$ </span>yay -S x3dctl</code></pre>
+                    </div>
+                    <div class="command-group">
+                        <p class="label">クローンしたソースからビルド</p>
+                        <pre><code><span class="prompt" aria-hidden="true">$ </span>make
+<span class="prompt" aria-hidden="true">$ </span>sudo make install</code></pre>
+                    </div>
+                    <div class="command-group">
+                        <p class="label">システムの状態を確認</p>
+                        <pre><code><span class="prompt" aria-hidden="true">$ </span>x3dctl status
+<span class="prompt" aria-hidden="true">$ </span>man x3dctl</code></pre>
+                    </div>
+                    <p class="terminal-note">ビルド前に<a href="https://github.com/Unixcraft-Studios/X3Dctl#requirements">動作要件（英語）</a>をご確認ください。権限が必要な操作にはインストール済みのヘルパーを使用します。</p>
+                </div>
+            </section>
+        </section>
+        <section class="section" aria-labelledby="capabilities">
+            <h2 class="section-title" id="capabilities">主な機能</h2>
+            <div class="features">
+                <article class="feature">
+                    <h3>CPU トポロジーの検出</h3>
+                    <p>L3 キャッシュの共有ドメインと CPPC の優先コア順位を検証し、CPU の型番に依存せず、対応する配置先を判定します。</p>
+                </article>
+                <article class="feature">
+                    <h3>プロセスポリシー</h3>
+                    <p>組み込みプロファイルを使用し、アプリケーション起動時に CPU アフィニティ、スケジューリングクラス、nice 値、I/O 優先度を設定します。</p>
+                </article>
+                <article class="feature">
+                    <h3>GPU IRQ 制御</h3>
+                    <p>対応する環境では、システムの動作方針に応じて CPU トポロジーを考慮した割り込みアフィニティを設定し、実際の割り当て状況を確認できます。</p>
+                </article>
+                <article class="feature">
+                    <h3>システム全体の動作方針</h3>
+                    <p>gaming または performance を選択します。AMD X3D ドライバーが利用可能な場合は、キャッシュ優先と動作周波数優先のモードを切り替えます。</p>
+                </article>
+            </div>
+        </section>
+        <div class="support">
+            <section aria-labelledby="hardware">
+                <h2 class="section-title" id="hardware">対応ハードウェア</h2>
+                <p>L3 容量が異なる X3D のデュアルドメイン構成や、CPPC 順位で区別できる対称デュアルドメイン構成など、認識可能な AMD Ryzen の L3 構成に対応します。X3D ドライバーが必要なのはハードウェアの動作モードを書き換える場合のみです。</p>
+                <p>配置先を判定できない場合は継承した CPU アフィニティを維持します。トポロジーが不正な場合は、それに依存する操作を拒否します。</p>
+            </section>
+            <section aria-labelledby="docs">
+                <h2 class="section-title" id="docs">ドキュメント</h2>
+                <p>システム全体の動作方針とアプリケーションごとのポリシーは独立しています。<code class="inline-code">/etc/x3dctl.conf</code> でアプリケーションと組み込みプロファイルを関連付け、<code class="inline-code">x3dctl run</code> で起動します。</p>
+                <p>コマンドの詳細、必要な権限、制限事項については、<a href="https://github.com/Unixcraft-Studios/X3Dctl#documentation">README（英語）</a> と <code class="inline-code">man x3dctl</code> をご参照ください。</p>
+            </section>
+        </div>
+    </main>
+    <footer class="footer">
+        <div class="wrap footer-inner">
+            <span>Unixcraft Studios / X3Dctl</span>
+            <div class="footer-links">
+                <a href="https://github.com/Unixcraft-Studios/X3Dctl/issues">不具合・要望</a>
+                <a href="https://github.com/Unixcraft-Studios/X3Dctl/discussions">ディスカッション</a>
+                <a class="support-link"
+   href="https://buymeacoffee.com/grandbirdlizard">
+    開発を支援する
+</a>
+            </div>
+        </div>
+    </footer>
+</body>
+</html>
